@@ -1,0 +1,30 @@
+services:
+  qdrant:
+    image: qdrant/qdrant
+    ports:
+      - "6333:6333"
+    volumes:
+      - ./qdrant_storage:/qdrant/storage
+
+  retrieval:
+    build: ./retrieval
+    environment:
+      - QDRANT_HOST=qdrant
+    depends_on:
+      - qdrant
+
+  ranking:
+    build: ./ranking
+    ports:
+      - "8002:8002"
+
+  gateway:
+    build: ./gateway
+    ports:
+      - "8000:8001"
+    environment:
+      - RETRIEVAL_URL=http://retrieval:8001/retrieve
+      - RANKING_URL=http://ranking:8002/rank
+    depends_on:
+      - retrieval
+      - ranking
